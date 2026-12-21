@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>216 Secure Notes Vault - Cybersecurity</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="10" width="48" height="44" rx="6" fill="#1f2937" stroke="#f59e0b" stroke-width="3"/><circle cx="32" cy="32" r="11" fill="none" stroke="#f59e0b" stroke-width="3"/><circle cx="32" cy="32" r="3.5" fill="#f59e0b"/><path d="M32 21 V14 M32 50 V43 M21 32 H14 M50 32 H43" stroke="#f59e0b" stroke-width="3"/></svg>
+    <div>
+      <p class="kicker">Project 216 <span class="tag">Cybersecurity</span></p>
+      <h1>Secure Notes Vault</h1>
+      <p class="sub">Notes encrypted in your browser with AES-GCM. Only ciphertext is ever stored.</p>
+    </div>
+  </div>
+  <p id="lockState" class="lock-state">Locked</p>
+</header>
+<main>
+  <section class="notice">
+    <strong>Your notes, your device.</strong> Encryption happens locally with the WebCrypto API; nothing is sent anywhere.
+    For your own system and learning only. Never test other people's systems without written permission.
+    If you forget the master password, the notes cannot be recovered - that is the point of real encryption.
+  </section>
+  <p id="cryptoWarn" class="error" role="alert"></p>
+
+  <section id="authCard" class="card">
+    <h2 id="authTitle">Unlock vault</h2>
+    <p id="authHint" class="hint"></p>
+    <div class="form">
+      <label>Master password
+        <input id="pwInput" type="password" autocomplete="current-password" placeholder="Master password">
+      </label>
+      <label id="confirmWrap">Confirm password
+        <input id="pwConfirm" type="password" autocomplete="new-password" placeholder="Type it again">
+      </label>
+      <div class="row">
+        <button id="authBtn" type="button">Unlock</button>
+        <button id="showPwBtn" type="button" class="ghost">Show password</button>
+      </div>
+    </div>
+    <p id="authError" class="error" role="alert"></p>
+    <p class="hint">Key derivation: PBKDF2 with SHA-256, 150,000 iterations, random 16-byte salt.
+    Cipher: AES-GCM 256-bit with a fresh random IV on every save. The password itself is never stored.</p>
+    <div class="danger-zone">
+      <button id="destroyBtn" type="button" class="danger ghost">Delete vault from this browser</button>
+      <span class="hint">Removes the encrypted data permanently. There is no undo and no recovery.</span>
+    </div>
+  </section>
+
+  <section id="vaultCard" class="card hidden">
+    <div class="vault-head">
+      <h2>Your notes</h2>
+      <div class="row">
+        <span id="noteCount" class="hint"></span>
+        <button id="lockBtn" type="button">Lock vault</button>
+      </div>
+    </div>
+    <div class="editor">
+      <label>Title <input id="noteTitle" type="text" maxlength="120" placeholder="Note title"></label>
+      <label>Note <textarea id="noteBody" rows="5" placeholder="Write the secret note here"></textarea></label>
+      <div class="row">
+        <button id="saveNoteBtn" type="button">Add note</button>
+        <button id="cancelEditBtn" type="button" class="ghost hidden">Cancel edit</button>
+      </div>
+      <p id="noteError" class="error" role="alert"></p>
+    </div>
+    <label class="search">Search notes <input id="searchInput" type="text" placeholder="Filter by title or text"></label>
+    <div id="notesList"></div>
+    <p id="emptyMsg" class="hint">No notes yet. Add your first note above.</p>
+
+    <hr>
+    <h3>Change master password</h3>
+    <div class="form">
+      <label>Current password <input id="oldPw" type="password" autocomplete="current-password"></label>
+      <label>New password <input id="newPw" type="password" autocomplete="new-password"></label>
+      <label>Confirm new password <input id="newPwConfirm" type="password" autocomplete="new-password"></label>
+      <button id="changePwBtn" type="button">Re-encrypt with new password</button>
+    </div>
+    <p id="changeMsg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Your password is stretched with PBKDF2 (SHA-256, 150,000 rounds, random salt) into a 256-bit AES key. The password is never saved.</li>
+      <li>All notes are packed as JSON and encrypted with AES-GCM. A fresh random IV is used on every save, so identical notes never produce identical ciphertext.</li>
+      <li>localStorage holds only salt, IV and ciphertext. Anyone reading storage sees random bytes, not your notes.</li>
+      <li>A wrong password fails the AES-GCM authentication tag check, so unlocking is rejected cleanly and the stored data is left untouched.</li>
+      <li>Locking drops the key and plaintext from memory and clears the screen.</li>
+    </ol>
+  </section>
+</main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script>
+</body>
+</html>
